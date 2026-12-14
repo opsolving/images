@@ -29,6 +29,9 @@ env:
 
 jobs:
   build:
+    concurrency:
+      group: php-${{ github.ref }}-${{ inputs.branch }}-${{ inputs.base }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:

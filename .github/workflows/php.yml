@@ -31,10 +31,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: php-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   plan:
     runs-on: ubuntu-latest

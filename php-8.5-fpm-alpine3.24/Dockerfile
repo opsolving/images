@@ -13,7 +13,7 @@ RUN sh extension.sh imagick 3.8.1 3a3587c0a524c17d0dad9673a160b90cd776e836838474
 RUN sh extension.sh amqp 2.3.0 05120c822763743d5f2d527d9a57e6d570f00004f21872afc052d098ed0b621a --with-amqp
 RUN sh extension.sh mongodb 2.5.10 59a303f897de8cd865f0704ae35cc07ea7dec5b7f59cc674e0e4a2ca79cc4e12
 RUN sh extension.sh rdkafka 6.0.5 0af6b665c963c8c7d1109cec738034378d9c8863cbf612c0bd3235e519a708f1 --with-rdkafka
-RUN sh extension.sh igbinary 3.2.16 8bf25d465abc7973d9e2c9a3039a5f8eea635b23bc1477017ff3999ff95836da
+RUN sh extension.sh igbinary 3.2.17RC1 91da821443db125282a6aea039f24588dd28ff5d71e8187f6ecc41165bceafbc
 RUN sh extension.sh msgpack 3.0.1 e30be355ab79aaea4568692fbd6073fd7c7f50ea8d3cf12edce40fc0c921d868
 RUN sh extension.sh memcached 3.4.0 c163434eb0da97c8f45c7ad41d979d381f8b81c49402b1b90b063987fb37972e \
     --enable-memcached-igbinary --enable-memcached-msgpack

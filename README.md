@@ -54,7 +54,10 @@ tests/smoke.sh "local/php:$tag" amd64
 Each Dockerfile pins the PHP source version and SHA-256. CLI and FPM share
 the same compilation stage for a given series and base. Shared scripts live
 in [shared/php](shared/php). The compiler and development headers remain in
-the builder. PHP 8.6 pins an upstream APCu commit for compatibility with the new PHP API. Use `--build-arg BUILD_JOBS=2` to limit parallel compilation.
+the builder. For compatibility with PHP API changes, PHP 8.5 uses igbinary 3.2.17RC1.
+PHP 8.6 uses Redis 6.4.0RC3 and pinned upstream revisions of APCu,
+igbinary, MessagePack and Memcached. The Dockerfiles include the exact
+source revisions and checksums. Use `--build-arg BUILD_JOBS=2` to limit parallel compilation.
 
 ## GitHub Actions
 
