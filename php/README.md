@@ -51,15 +51,27 @@ The build context is this `php/` directory. For example, the
 
 Each Dockerfile pins the PHP source version and SHA-256. CLI and FPM share
 the same compilation stage for a given series and base. Shared scripts live
-in [shared](shared/). The compiler and development headers remain in
-the builder. For compatibility with PHP API changes, PHP 8.5 uses igbinary 3.2.17RC1.
+in [shared](shared/). The runtime includes phpize, php-config, headers and PHP build macros.
+The C toolchain stays in the builder. For compatibility with PHP API changes, PHP 8.5 uses igbinary 3.2.17RC1.
 PHP 8.6 uses Redis 6.4.0RC3 and pinned upstream revisions of APCu,
 igbinary, MessagePack and Memcached. The Dockerfiles include the exact
 source revisions and checksums. Use `--build-arg BUILD_JOBS=2` to limit parallel compilation.
 
+## Adding an extension
+
+Use a builder on the exact same image version and base as the final stage.
+Install autoconf, build-essential and pkg-config on Debian, or autoconf,
+build-base and pkgconf on Alpine, with any extension-specific headers.
+In the extension source directory run `phpize`, then
+`./configure --with-php-config=/opt/opsolving/php/bin/php-config` and `make`.
+Copy the resulting module and install its runtime dependencies in the final
+stage. Enable it with an ini file under `/opt/opsolving/php/etc/conf.d/`.
+Keep the runtime user at 1000:1000. The [CI extension check](tests/extension.sh)
+compiles, installs and loads a small module in a disposable container.
+
 ## GitHub Actions
 
-Push a [new Git release tag](../README.md#releases) to select the full
+Base updates trigger automatic refreshes. Push a [new Git release tag](../README.md#releases) to select the full
 matrix or a single directory. The workflow builds up to 20 combinations
 of PHP series and base in parallel on Linux AMD64. Selected CLI and FPM
 variants share one builder. Both Docker Hub tag forms are published after
