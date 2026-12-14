@@ -47,8 +47,8 @@ See [smoke tests](tests/smoke.sh) for the required modules.
 
 ```bash
 tag=8.5-fpm-debian13
-docker buildx build --load -f "php-$tag/Dockerfile" -t "local/php:$tag" .
-tests/smoke.sh "local/php:$tag" "$(docker image inspect --format '{{.Architecture}}' "local/php:$tag")"
+docker buildx build --platform linux/amd64 --load -f "php-$tag/Dockerfile" -t "local/php:$tag" .
+tests/smoke.sh "local/php:$tag" amd64
 ```
 
 Each Dockerfile pins the PHP source version and SHA-256. CLI and FPM share
@@ -59,10 +59,10 @@ the builder. PHP 8.6 pins an upstream APCu commit for compatibility with the new
 ## GitHub Actions
 
 The PHP images workflow builds 20 pairs of CLI and FPM images for native
-Linux amd64 and arm64. Manual dispatch can select one PHP series and base.
+Linux amd64 only. Manual dispatch can select one PHP series and base.
 Pull requests, pushes to `codex/test-*` and default manual runs only test. Pushes to main affecting PHP,
 weekly Monday runs and manual runs on main with publication enabled publish
-both tag forms once both architectures pass. No unsuffixed tag is published.
+both tag forms after CLI and FPM pass on amd64. No unsuffixed tag is published.
 
 Set the Actions secret `DOCKER_HUB_TOKEN` with write access to
 `opsolving/php`. Set `DOCKER_HUB_USERNAME` if the token owner differs from

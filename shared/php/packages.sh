@@ -11,10 +11,19 @@ if [ -f /etc/alpine-release ]; then
 else
     find "$prefix" -type f \( -name php -o -name php-fpm -o -name '*.so' \) \
         -exec ldd {} \; | awk '/=> \// { print $3 }' | sort -u > /tmp/libs
+    # On merged-/usr systems /lib may match only a dpkg diversion notice.
+    # Retry the canonical path when the lookup returned no package owner.
+    owner() {
+        dpkg-query -S "$1" 2>/dev/null | awk -F: '
+            /^[a-z0-9][a-z0-9+.-]*:/ { print $1; found=1 }
+            END { if (!found) exit 1 }'
+    }
     while read -r lib; do
-        dpkg-query -S "$lib" 2>/dev/null || dpkg-query -S "$(readlink -f "$lib")"
+        owner "$lib" || owner "$(readlink -f "$lib")" || {
+            echo "No runtime package found for $lib" >&2
+            exit 1
+        }
     done < /tmp/libs > /tmp/owners
-    # dpkg-query can print diversion notices before the actual owner.
-    awk -F: '/^[a-z0-9][a-z0-9+.-]*:/ { print $1 }' /tmp/owners | sort -u > /runtime-packages
+    sort -u /tmp/owners > /runtime-packages
 fi
 test -s /runtime-packages
