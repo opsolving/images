@@ -13,6 +13,9 @@ run=(docker run --rm --pull=never --platform "linux/$arch" --network none)
     [[ $PWD == /opt/opsolving/app && -w $PWD ]]
     [[ $(command -v php) == /opt/opsolving/php/bin/php ]]
     [[ $PHP_VERSION == "$EXPECT_VERSION".* && $(php -r "echo PHP_VERSION;") == "$PHP_VERSION" ]]
+    [[ $(php-config --version) == "$PHP_VERSION" ]]
+    [[ -s $(php-config --include-dir)/main/php.h && -x "$PHP_HOME/bin/phpize" ]]
+    [[ -s "$PHP_HOME/lib/php/build/phpize.m4" ]]
     composer --version --no-interaction
     if [[ $EXPECT_VARIANT == fpm ]]; then
         php-fpm -t

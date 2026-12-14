@@ -1,4 +1,5 @@
-FROM opsolving/debian:13 AS builder
+ARG BASE_IMAGE=opsolving/debian:13
+FROM ${BASE_IMAGE} AS builder
 USER root
 WORKDIR /build
 COPY shared/deps.sh ./
@@ -21,7 +22,7 @@ RUN sh extension.sh redis 6.4.0RC3 c5d77fdc847ace8168e5aa6167257d0c5fd0e4eda12c2
 COPY shared/packages.sh ./
 RUN sh packages.sh
 
-FROM opsolving/debian:13
+FROM ${BASE_IMAGE}
 USER root
 ENV PHP_HOME=/opt/opsolving/php \
     PATH="/opt/opsolving/php/bin:/opt/opsolving/php/sbin:${PATH}" \
@@ -29,7 +30,8 @@ ENV PHP_HOME=/opt/opsolving/php \
 LABEL org.opencontainers.image.base.name="docker.io/opsolving/debian:13"
 COPY --from=builder /runtime-packages /runtime-packages
 RUN --mount=type=bind,source=shared/runtime.sh,target=/runtime.sh sh /runtime.sh
-COPY --from=builder /opt/opsolving/php/bin/php /opt/opsolving/php/bin/php
+COPY --from=builder /opt/opsolving/php/bin/ /opt/opsolving/php/bin/
+COPY --from=builder /opt/opsolving/php/include/ /opt/opsolving/php/include/
 COPY --from=builder /opt/opsolving/php/lib/ /opt/opsolving/php/lib/
 COPY --from=builder /opt/opsolving/php/etc/php.ini /opt/opsolving/php/etc/php.ini
 COPY --from=builder /opt/opsolving/php/etc/conf.d/ /opt/opsolving/php/etc/conf.d/

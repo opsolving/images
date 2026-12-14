@@ -2,8 +2,8 @@
 set -eu
 prefix=/opt/opsolving/php
 # Keep the runtime independent of the compiler and development packages.
-rm -rf "$prefix/include" "$prefix/lib/php/build" "$prefix/php"
-rm -f "$prefix/bin/phpize" "$prefix/bin/php-config"
+# Retain phpize, php-config, headers and build macros for derived images.
+rm -rf "$prefix/php"
 strip "$prefix/bin/php" "$prefix/sbin/php-fpm"
 find "$prefix/lib" -name '*.so' -exec strip --strip-unneeded {} +
 if [ -f /etc/alpine-release ]; then
