@@ -11,12 +11,12 @@ on:
       base:
         type: string
         required: true
-      publish:
-        type: boolean
+      variants:
+        type: string
         required: true
     secrets:
       DOCKER_HUB_TOKEN:
-        required: false
+        required: true
 
 permissions:
   contents: read
@@ -29,48 +29,47 @@ env:
 
 jobs:
   build:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    defaults:
+      run:
+        working-directory: php
     concurrency:
-      group: php-${{ github.ref }}-${{ inputs.branch }}-${{ inputs.base }}
+      group: php-${{ inputs.branch }}-${{ inputs.base }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
       ARCH: amd64
+      VARIANTS: ${{ inputs.variants }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: docker/login-action@v4
-        if: inputs.publish
         with:
           username: ${{ vars.DOCKER_HUB_USERNAME || 'opsolving' }}
           password: ${{ secrets.DOCKER_HUB_TOKEN }}
       - uses: docker/setup-buildx-action@v4
-      - name: Build and verify CLI and FPM
-        env:
-          WRITE_CACHE: ${{ inputs.publish }}
+      - name: Build and verify selected PHP images
         run: |
           cache="$IMAGE:buildcache-$BRANCH-$BASE"
           flags=(--cache-from "type=registry,ref=$cache")
-          if [[ "$WRITE_CACHE" == true ]]; then
-            flags+=(--cache-to "type=registry,ref=$cache,mode=max,ignore-error=true")
-          fi
-          for variant in cli fpm; do
+          flags+=(--cache-to "type=registry,ref=$cache,mode=max,ignore-error=true")
+          for variant in $VARIANTS; do
             tag="$BRANCH-$variant-$BASE"
             docker buildx build --platform "linux/$ARCH" --load --pull "${flags[@]}" \
               --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
               --label "org.opencontainers.image.revision=$GITHUB_SHA" \
               --label "org.opencontainers.image.version=$PATCH" \
-              -f "php-$tag/Dockerfile" -t "$IMAGE:$tag" .
+              -f "$BRANCH/$variant/$BASE/Dockerfile" -t "$IMAGE:$tag" .
             # FPM shares the CLI builder on this runner. Export it only once.
             flags=()
             tests/smoke.sh "$IMAGE:$tag" "$ARCH"
           done
       - name: Publish tested AMD64 images and verify both tags
-        if: inputs.publish
         run: |
           set -euo pipefail
-          for variant in cli fpm; do
+          for variant in $VARIANTS; do
             short="$IMAGE:$BRANCH-$variant-$BASE"
             full="$IMAGE:$PATCH-$variant-$BASE"
             docker tag "$short" "$full"
