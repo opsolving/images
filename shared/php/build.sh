@@ -43,3 +43,6 @@ case "$version" in
     8.2.*|8.3.*|8.4.*) echo 'zend_extension=opcache.so' > "$prefix/etc/conf.d/10-opcache.ini" ;;
 esac
 cp php.ini-production "$prefix/etc/php.ini"
+# Keep compiler output and sources out of the exported BuildKit cache.
+cd /build
+rm -rf /build/php /tmp/source

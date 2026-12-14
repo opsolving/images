@@ -31,6 +31,8 @@ extension() (
     ./configure --with-php-config="$prefix/bin/php-config" "$@"
     make -s -j"$jobs"
     make install
+    cd /build
+    rm -rf "/build/$name" /tmp/source
     # Both cache clients need the serializers loaded before their own modules.
     case "$name" in
         igbinary|msgpack) priority=15 ;;

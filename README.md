@@ -59,7 +59,10 @@ the builder. PHP 8.6 pins an upstream APCu commit for compatibility with the new
 ## GitHub Actions
 
 The PHP images workflow builds 20 pairs of CLI and FPM images for native
-Linux amd64 only. Manual dispatch can select one PHP series and base.
+Linux amd64 only, with up to 20 pairs in parallel. Each publishing job
+exports intermediate layers to `opsolving/php:buildcache-<series>-<base>`.
+These tags contain BuildKit cache data and cannot run as containers.
+CLI and FPM share one builder per job. Manual dispatch can select one PHP series and base.
 Pull requests, pushes to `codex/test-*` and default manual runs only test. Pushes to main affecting PHP,
 weekly Monday runs and manual runs on main with publication enabled publish
 both tag forms after CLI and FPM pass on amd64. No unsuffixed tag is published.
