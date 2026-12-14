@@ -38,6 +38,9 @@ Override its command for workers or scheduled jobs.
 
 Both variants include OPcache, APCu, Redis, Memcached, Imagick, GD, PDO
 drivers for MySQL, PostgreSQL and SQLite, LDAP, Intl, XML and ZIP.
+RabbitMQ (AMQP), MongoDB and Kafka (rdkafka) client extensions are included.
+Redis and Memcached support both igbinary and MessagePack serialization.
+The images do not run any database, broker or cache services.
 See [smoke tests](tests/smoke.sh) for the required modules.
 
 ## Build from the repository root

@@ -27,10 +27,16 @@ extension() (
         export CPPFLAGS="-DXtOffsetOf=offsetof"
     fi
     phpize
-    ./configure --with-php-config="$prefix/bin/php-config"
+    shift 3
+    ./configure --with-php-config="$prefix/bin/php-config" "$@"
     make -s -j"$jobs"
     make install
-    echo "extension=$name.so" > "$prefix/etc/conf.d/20-$name.ini"
+    # Both cache clients need the serializers loaded before their own modules.
+    case "$name" in
+        igbinary|msgpack) priority=15 ;;
+        *) priority=20 ;;
+    esac
+    echo "extension=$name.so" > "$prefix/etc/conf.d/$priority-$name.ini"
 )
 
 extension "$@"

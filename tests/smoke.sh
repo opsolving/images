@@ -22,9 +22,21 @@ run=(docker run --rm --pull=never --platform "linux/$arch" --network none)
 '
 "${run[@]}" -i "$image" php <<'PHP'
 <?php
-$required = 'apcu bcmath bz2 calendar curl dom exif fileinfo ftp gd gettext gmp imagick intl ldap mbstring memcached mysqli pcntl pdo_mysql pdo_pgsql pdo_sqlite pgsql posix redis shmop SimpleXML soap sockets sodium sqlite3 sysvmsg sysvsem sysvshm xml xsl zip';
+$required = 'amqp mongodb rdkafka igbinary msgpack apcu bcmath bz2 calendar curl dom exif fileinfo ftp gd gettext gmp imagick intl ldap mbstring memcached mysqli pcntl pdo_mysql pdo_pgsql pdo_sqlite pgsql posix redis shmop SimpleXML soap sockets sodium sqlite3 sysvmsg sysvsem sysvshm xml xsl zip';
 foreach (array_merge(explode(' ', $required), ['Zend OPcache']) as $module) {
     if (!extension_loaded($module)) throw new RuntimeException("Missing $module");
+}
+foreach ([AMQPConnection::class, MongoDB\Driver\Manager::class, RdKafka\Conf::class] as $client) {
+    if (!class_exists($client, false)) throw new RuntimeException("Missing $client");
+}
+$sample = ['key' => [42, true, 'hello']];
+if (igbinary_unserialize(igbinary_serialize($sample)) !== $sample ||
+    msgpack_unpack(msgpack_pack($sample)) !== $sample) {
+    throw new RuntimeException('Serializer round trip failed');
+}
+if (!Memcached::HAVE_IGBINARY || !Memcached::HAVE_MSGPACK ||
+    !defined('Redis::SERIALIZER_IGBINARY') || !defined('Redis::SERIALIZER_MSGPACK')) {
+    throw new RuntimeException('Missing Redis or Memcached serializer support');
 }
 if (!in_array('PNG', Imagick::queryFormats('PNG'), true)) throw new RuntimeException('Imagick PNG unavailable');
 echo PHP_VERSION, " modules OK\n";
