@@ -1,0 +1,68 @@
+name: PHP images
+
+on:
+  push:
+    branches: [main, 'codex/test-*']
+    paths: &paths
+      - 'php-*/**'
+      - 'shared/php/**'
+      - 'tests/**'
+      - '.dockerignore'
+      - '.github/workflows/*php.yml'
+  pull_request:
+    paths: *paths
+  schedule:
+    - cron: '15 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: PHP series
+        type: choice
+        options: [all, '8.2', '8.3', '8.4', '8.5', '8.6']
+      base:
+        description: Base image
+        type: choice
+        options: [all, debian12, debian13, alpine3.24, alpine3.25]
+      publish:
+        description: Publish tested tags from main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: php-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          BRANCH: ${{ inputs.branch }}
+          BASE: ${{ inputs.base }}
+        run: |
+          matrix=$(python3 tests/matrix.py)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  images:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/_php.yml
+    with:
+      branch: ${{ matrix.branch }}
+      patch: ${{ matrix.patch }}
+      base: ${{ matrix.base }}
+      publish: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.publish == true) }}
+    secrets:
+      DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
