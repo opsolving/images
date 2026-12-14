@@ -25,6 +25,11 @@ extension() (
     # PHP 8.6 removed the XtOffsetOf alias used by older PECL releases.
     if [ "$(php-config --vernum)" -ge 80600 ]; then
         export CPPFLAGS="-DXtOffsetOf=offsetof"
+        if [ "$name" = rdkafka ] && [ "$release" = 6.0.5 ]; then
+            # Expand the PHP 8.5 Zend macros removed in PHP 8.6.
+            sed -i 's/zval_dtor(/zval_ptr_dtor_nogc(/g' metadata_*.c
+            sed -i 's/EMPTY_SWITCH_DEFAULT_CASE();/default: ZEND_UNREACHABLE(); break;/' rdkafka.c
+        fi
     fi
     phpize
     shift 3
